@@ -1,32 +1,102 @@
 <!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Магазин подписок</title>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>Gifterup</title>
 <style>
-  :root { --bg:#f6f7fb; --fg:#161a23; --card:#fff; --line:#e3e6ee; --accent:#3b5bdb; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#12141a; --fg:#eceef4; --card:#1b1e27; --line:#2b2f3b; --accent:#7c93ff; }
-  }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--fg); padding:20px; }
-  h1 { font-size:22px; margin:0 0 16px; }
-  .item { display:flex; justify-content:space-between; align-items:center; gap:12px;
-          background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:10px; }
-  .item b { display:block; }
-  .item span { font-size:13px; opacity:.7; }
-  button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:10px 16px; font-size:15px; }
-  button:focus-visible { outline:3px solid var(--fg); outline-offset:2px; }
-</style>
-</head>
-<body>
-  <h1>Подписки на нейросети</h1>
-  <div class="item"><div><b>ChatGPT Plus</b><span>1 месяц</span></div><button>Купить</button></div>
-  <div class="item"><div><b>Claude Pro</b><span>1 месяц</span></div><button>Купить</button></div>
-  <div class="item"><div><b>Midjourney</b><span>1 месяц</span></div><button>Купить</button></div>
-  <script>
-    if (window.Telegram && Telegram.WebApp) Telegram.WebApp.ready();
-  </script>
-</body>
-</html>
+:root{--bg:#0d0f1e;--p:#171a33;--p2:#1f2347;--ln:#2a2f5a;--tx:#eef0ff;--dm:#8c91b8;--vio:#7b5cff;--amb:#ffb547;--mint:#3ddc97;--red:#ff5d73}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(120% 60% at 50% -10%,#2a1f6b 0,var(--bg) 60%) fixed;color:var(--tx);font:15px/1.35 system-ui,sans-serif;padding-bottom:84px;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;position:sticky;top:0;background:#0d0f1ecc;backdrop-filter:blur(10px);z-index:5}
+.bal{display:flex;align-items:center;gap:10px;background:var(--p);border:1px solid var(--ln);border-radius:30px;padding:6px 6px 6px 16px;font-weight:700;font-size:17px}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.plus{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--amb),#ff8a3d);color:#2a1500;font-size:20px;font-weight:700}
+.ghost{background:var(--p);border:1px solid var(--ln);border-radius:20px;padding:8px 14px;color:var(--dm)}
+main{padding:0 16px}h2{margin:6px 0 12px;font-size:22px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:linear-gradient(160deg,var(--p2),var(--p));border:1px solid var(--ln);border-radius:20px;padding:16px 12px;text-align:center}
+.card .ic{font-size:46px;width:84px;height:84px;margin:0 auto 8px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#7b5cff55,#7b5cff10 70%);box-shadow:0 0 28px #7b5cff44}
+.card b{display:block}.card span{color:var(--amb);font-weight:700}
+.btn{width:100%;padding:14px;border-radius:16px;font-weight:700;font-size:16px;background:linear-gradient(135deg,var(--vio),#a35cff);box-shadow:0 8px 24px #7b5cff55}
+.btn.amb{background:linear-gradient(135deg,var(--amb),#ff8a3d);color:#2a1500;box-shadow:0 8px 24px #ff8a3d44}.btn:disabled{opacity:.45}
+.sm{padding:8px;border-radius:12px;background:var(--p2);border:1px solid var(--ln);width:100%;margin-top:8px;font-size:13px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#0d0f1ee6;backdrop-filter:blur(12px);border-top:1px solid var(--ln);z-index:5}
+nav button{flex:1;padding:11px;border-radius:14px;background:none;color:var(--dm);font-weight:600}nav .on{background:var(--p2);color:var(--tx)}
+.cell{flex:0 0 90px;margin:0 3px;height:104px;border-radius:14px;background:var(--p);border:1px solid var(--c);box-shadow:inset 0 -26px 30px -22px var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;cursor:default}
+.cell i{font-style:normal;font-size:34px}.cell u{text-decoration:none;color:var(--dm)}.cell.sel{outline:3px solid var(--tx)}
+.grid .cell{flex:1 1 auto;margin:0;width:100%}.row{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}.row .cell{cursor:pointer}
+.sheet{position:fixed;inset:0;background:#05060dcc;z-index:20;display:flex;align-items:flex-end}
+.sh{width:100%;max-height:92vh;overflow:auto;background:var(--bg);border:1px solid var(--ln);border-radius:26px 26px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
+.hid{display:none}.x{float:right;background:var(--p);border-radius:50%;width:32px;height:32px}
+#roul{position:relative;overflow:hidden;margin:14px 0;border-radius:16px;background:#0a0c18;padding:10px 0}
+#roul:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--amb);box-shadow:0 0 14px var(--amb)}
+#strip{display:flex;width:max-content}
+.odds{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--ln);font-size:14px}.odds em{font-style:normal;color:var(--dm)}
+.gauge{width:170px;height:170px;border-radius:50%;margin:10px auto;display:grid;place-items:center;background:conic-gradient(var(--mint) calc(var(--p)*1%),var(--p2) 0)}
+.gauge div{width:136px;height:136px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:30px;font-weight:800}
+.gauge.go{animation:sp 1.4s ease-in}@keyframes sp{to{transform:rotate(720deg)}}
+.art{display:block;margin:0 auto 6px;width:230px;max-width:70%}
+.hint{color:var(--dm);font-size:13px;text-align:center;margin:6px 0 12px}
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--red);padding:10px 16px;border-radius:14px;z-index:40;font-weight:600}
+@media(prefers-reduced-motion:reduce){.gauge.go{animation:none}}
+</style></head><body>
+<header><div class="bal"><span id="bal">0</span>⭐<button class="plus" id="plus">+</button></div><button class="ghost" id="sup">Поддержка</button></header>
+<main id="v"></main>
+<nav><button data-t="cases" class="on">Кейсы</button><button data-t="up">Апгрейд</button><button data-t="inv">Инвентарь</button></nav>
+<div class="sheet hid" id="sheet"><div class="sh" id="sh"></div></div>
+<script>
+const tg=window.Telegram&&Telegram.WebApp;tg&&(tg.ready(),tg.expand());
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const COL=['#9aa3c7','#c0c7e0','#5fd0ff','#ff8ad6','#ffb547','#6ff2c5','#ff7a59','#ffd23f'];
+const CH='kPo4wVFR442MzRi',SUP='barsikhdidh',WD='siktils';let S,tab='cases',busy=false,upI=null,upT=null;
+async function api(p,b={}){const r=await fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({init:tg?tg.initData:'',...b})});const j=await r.json().catch(()=>({}));if(r.status===403&&j.detail==='sub'){subScreen();throw new Error('Подпишись на канал')}if(!r.ok)throw new Error(j.detail||'Ошибка');return j}
+function toast(m){const e=document.createElement('div');e.id='toast';e.textContent=m;document.body.append(e);setTimeout(()=>e.remove(),2600)}
+const cell=(t,x='')=>{const o=S.tiers[t];return `<div class="cell ${x}" style="--c:${COL[t]}"><i>${o[1]}</i><b>${o[0]}</b><u>${o[2]}⭐</u></div>`};
+const head=()=>$('#bal').textContent=S.balance;
+const open=h=>{$('#sh').innerHTML=`<button class="x" onclick="shut()">✕</button>`+h;$('#sheet').classList.remove('hid')};
+const shut=()=>$('#sheet').classList.add('hid');
+const link=u=>tg?tg.openTelegramLink('https://t.me/'+u):open('https://t.me/'+u);
+async function load(){try{S=await api('me');head();show()}catch(e){if(e.message!=='Подпишись на канал')$('#v').innerHTML=`<p class="hint">${e.message}</p>`}}
+function subScreen(){shut();$('#v').innerHTML=ART+`<h2 style="text-align:center">Подпишись на канал</h2><p class="hint">Чтобы открывать кейсы, нужна подписка на наш канал.</p><button class="btn" onclick="link(CH)">Подписаться</button><button class="sm" onclick="load()">Я подписался, проверить</button>`}
+function show(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));({cases,up,inv})[tab]()}
+function cases(){$('#v').innerHTML='<h2>Кейсы</h2><div class="grid">'+S.cases.map(c=>`<div class="card" onclick="caseSheet('${c.id}')"><div class="ic">${c.icon}</div><b>${c.name}</b><span>${c.price} ⭐</span></div>`).join('')+'</div>'}
+function caseSheet(id){const c=S.cases.find(x=>x.id===id);
+open(`<h2>${c.icon} ${c.name}</h2><div id="roul"><div id="strip">${c.drops.map(d=>cell(d.t)).join('')}</div></div><div id="res"></div>
+<button class="btn" id="go">Открыть за ${c.price} ⭐</button><p class="hint">Шансы выпадения</p>`+c.drops.map(d=>`<div class="odds"><span>${S.tiers[d.t][1]} ${S.tiers[d.t][0]} · ${S.tiers[d.t][2]}⭐</span><em>${(d.p*100).toFixed(1)}%</em></div>`).join(''));
+$('#go').onclick=()=>spin(c)}
+const pick=d=>{let x=Math.random(),a=0;for(const o of d){a+=o.p;if(x<=a)return o.t}return d[0].t};
+async function spin(c){if(busy)return;busy=true;$('#go').disabled=true;
+try{const r=await api('open',{case:c.id});S.balance-=c.price;head();const st=$('#strip'),W=96,box=$('#roul').clientWidth;
+st.innerHTML=Array.from({length:40},(_,i)=>cell(i===33?r.tier:pick(c.drops))).join('');st.style.transition='none';st.style.transform='none';st.offsetWidth;
+st.style.transition='transform 4.2s cubic-bezier(.12,.7,.1,1)';st.style.transform=`translateX(${-(33*W)+box/2-W/2-(Math.random()*30-15)}px)`;await sleep(4400);
+S.items.unshift({id:r.id,tier:r.tier});const o=S.tiers[r.tier];$('#res').innerHTML=`<p class="hint" style="color:var(--tx);font-size:17px">Выпало: ${o[1]} <b>${o[0]}</b> · ${o[2]}⭐</p>`}
+catch(e){toast(e.message)}$('#go').disabled=false;busy=false}
+function up(){const it=S.items.find(i=>i.id===upI);if(!it){upI=null;upT=null}
+const cur=it&&S.tiers[it.tier][2];const tg2=it?S.tiers.map((t,i)=>i).filter(i=>S.tiers[i][2]>cur&&0.9*cur/S.tiers[i][2]>=0.03):[];
+if(upT!==null&&!tg2.includes(upT))upT=null;const ch=it&&upT!==null?0.9*cur/S.tiers[upT][2]*100:0;
+$('#v').innerHTML=`<h2>Апгрейд</h2><p class="hint">Выбери предмет и цель: чем дороже цель, тем ниже шанс</p>
+<div class="row">${S.items.map(i=>cell(i.tier,i.id===upI?'sel" onclick="pickI('+i.id+')':'" onclick="pickI('+i.id+')')).join('')||'<p class="hint">Инвентарь пуст: открой кейс</p>'}</div>
+${it?`<div class="row">${tg2.map(i=>cell(i,i===upT?'sel" onclick="pickT('+i+')':'" onclick="pickT('+i+')')).join('')||'<p class="hint">Для этого предмета нет целей</p>'}</div>`:''}
+<div class="gauge" id="g" style="--p:${ch}"><div>${ch?ch.toFixed(0)+'%':'—'}</div></div>
+<button class="btn amb" id="ub" ${ch?'':'disabled'}>Улучшить</button><div id="ur" class="hint"></div>`;
+if($('#ub'))$('#ub').onclick=doUp}
+const pickI=i=>{upI=i;upT=null;up()},pickT=t=>{upT=t;up()};
+async function doUp(){if(busy)return;busy=true;$('#ub').disabled=true;$('#g').classList.add('go');
+try{const r=await api('upgrade',{item:upI,target:upT});await sleep(1500);S.items=S.items.filter(i=>i.id!==upI);if(r.win)S.items.unshift({id:r.id,tier:r.tier});
+const o=S.tiers[r.tier];upI=upT=null;up();$('#ur').innerHTML=r.win?`<b style="color:var(--mint);font-size:17px">Успех! ${o[1]} ${o[0]}</b>`:`<b style="color:var(--red);font-size:17px">Не повезло. Предмет сгорел</b>`}
+catch(e){toast(e.message);up()}busy=false}
+function inv(){$('#v').innerHTML='<h2>Инвентарь</h2>'+(S.items.length?'<div class="grid">'+S.items.map(i=>`<div>${cell(i.tier).replace('flex:0 0 90px','')}<button class="sm" onclick="wd(${i.id})">Вывести</button></div>`).join('')+'</div>':'<p class="hint">Пока пусто. Открой первый кейс!</p>')}
+const ART=`<svg class="art" viewBox="0 0 240 200"><defs><radialGradient id="a" cx="50%" cy="55%" r="55%"><stop offset="0" stop-color="#7b5cff" stop-opacity=".7"/><stop offset="1" stop-color="#7b5cff" stop-opacity="0"/></radialGradient><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a35cff"/><stop offset="1" stop-color="#5b3df0"/></linearGradient><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs>
+<circle cx="120" cy="110" r="95" fill="url(#a)"/><rect x="62" y="96" width="116" height="80" rx="12" fill="url(#b)"/><rect x="54" y="76" width="132" height="30" rx="10" fill="#8f6bff"/><rect x="110" y="76" width="20" height="100" fill="url(#c)"/><path d="M120 76C96 36 62 52 90 74zM120 76C144 36 178 52 150 74z" fill="url(#c)"/>
+<g fill="#ffd23f"><path d="M40 50l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><path d="M200 36l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><circle cx="26" cy="130" r="5"/><circle cx="214" cy="120" r="7"/><circle cx="196" cy="168" r="4"/></g></svg>`;
+const ask=(m,f)=>tg&&tg.showConfirm?tg.showConfirm(m,ok=>ok&&f()):confirm(m)&&f();
+function wd(id){ask('Вывести предмет?',()=>wd2(id))}
+async function wd2(id){try{await api('withdraw',{item:id});S.items=S.items.filter(i=>i.id!==id);inv();
+open(ART+`<h2 style="text-align:center">Заявка на вывод создана</h2><p class="hint">Напиши <b>@${WD}</b> и назови номер предмета #${id}. Он выдаст награду вручную.</p>
+<button class="btn" onclick="link(WD)">Написать @${WD}</button><button class="sm" onclick="link(SUP)">Поддержка @${SUP}</button>`)}catch(e){toast(e.message)}}
+function topup(){open(`<h2>Пополнить баланс</h2><div class="grid">${[50,100,250,500,1000].map(a=>`<button class="card" onclick="pay(${a})"><b style="font-size:20px">${a} ⭐</b></button>`).join('')}</div>`)}
+async function pay(a){try{const r=await api('topup',{amount:a});shut();tg.openInvoice(r.link,s=>{if(s==='paid')setTimeout(load,1500)})}catch(e){toast(e.message)}}
+$('#plus').onclick=topup;$('#sup').onclick=()=>link(SUP);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;show()});
+$('#sheet').onclick=e=>{if(e.target.id==='sheet')shut()};load();
+</script></body></html>
