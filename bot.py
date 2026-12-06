@@ -127,21 +127,21 @@ _db = sqlite3.connect(DB_PATH, check_same_thread=False, isolation_level=None)
 _db.row_factory = sqlite3.Row
 _db.executescript(
     """
-    CREATE TABLE IF NOT EXISTS users(
+    CREATE TABLE IF NOT EXISTS g_users(
         id INTEGER PRIMARY KEY, name TEXT, balance INTEGER NOT NULL DEFAULT 0, created INTEGER);
-    CREATE TABLE IF NOT EXISTS items(
+    CREATE TABLE IF NOT EXISTS g_items(
         id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, key TEXT,
         status TEXT, created INTEGER);
-    CREATE TABLE IF NOT EXISTS payments(
+    CREATE TABLE IF NOT EXISTS g_payments(
         charge_id TEXT PRIMARY KEY, user_id INTEGER, amount INTEGER, created INTEGER);
-    CREATE TABLE IF NOT EXISTS withdrawals(
+    CREATE TABLE IF NOT EXISTS g_withdrawals(
         id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, kind TEXT, amount INTEGER,
         item_id INTEGER, item_key TEXT, status TEXT, created INTEGER);
-    CREATE TABLE IF NOT EXISTS referrals(
+    CREATE TABLE IF NOT EXISTS g_referrals(
         invitee INTEGER PRIMARY KEY, inviter INTEGER, premium INTEGER NOT NULL DEFAULT 0, created INTEGER);
-    CREATE TABLE IF NOT EXISTS tasks_done(
+    CREATE TABLE IF NOT EXISTS g_tasks_done(
         user_id INTEGER, task_id TEXT, created INTEGER, PRIMARY KEY(user_id, task_id));
-    CREATE TABLE IF NOT EXISTS free_opens(
+    CREATE TABLE IF NOT EXISTS g_free_opens(
         user_id INTEGER, case_id TEXT, last INTEGER, PRIMARY KEY(user_id, case_id));
     """
 )
@@ -161,19 +161,19 @@ def tx():
 
 def _touch(db, uid, name):
     db.execute(
-        "INSERT INTO users(id,name,balance,created) VALUES(?,?,0,?) "
+        "INSERT INTO g_users(id,name,balance,created) VALUES(?,?,0,?) "
         "ON CONFLICT(id) DO UPDATE SET name=excluded.name",
         (uid, name, int(time.time())),
     )
 
 
 def _balance(db, uid) -> int:
-    return db.execute("SELECT balance FROM users WHERE id=?", (uid,)).fetchone()[0]
+    return db.execute("SELECT balance FROM g_users WHERE id=?", (uid,)).fetchone()[0]
 
 
 def _ref_count(db, uid) -> int:
     return db.execute(
-        "SELECT COUNT(*) FROM referrals WHERE inviter=? AND premium=1", (uid,)
+        "SELECT COUNT(*) FROM g_referrals WHERE inviter=? AND premium=1", (uid,)
     ).fetchone()[0]
 
 
@@ -187,16 +187,16 @@ def get_state(uid, name, premium=False):
     with tx() as db:
         _touch(db, uid, name)
         if premium:
-            db.execute("UPDATE referrals SET premium=1 WHERE invitee=?", (uid,))
+            db.execute("UPDATE g_referrals SET premium=1 WHERE invitee=?", (uid,))
         bal = _balance(db, uid)
-        done = {r[0] for r in db.execute("SELECT task_id FROM tasks_done WHERE user_id=?", (uid,))}
+        done = {r[0] for r in db.execute("SELECT task_id FROM g_tasks_done WHERE user_id=?", (uid,))}
         opens = {r["case_id"]: r["last"] for r in db.execute(
-            "SELECT case_id,last FROM free_opens WHERE user_id=?", (uid,))}
+            "SELECT case_id,last FROM g_free_opens WHERE user_id=?", (uid,))}
         refs = _ref_count(db, uid)
         items = [
             dict(r)
             for r in db.execute(
-                "SELECT id,key,status FROM items WHERE user_id=? "
+                "SELECT id,key,status FROM g_items WHERE user_id=? "
                 "AND status IN ('owned','pending') ORDER BY id DESC",
                 (uid,),
             )
@@ -204,7 +204,7 @@ def get_state(uid, name, premium=False):
         wds = [
             dict(r)
             for r in db.execute(
-                "SELECT id,kind,amount,item_key,status,created FROM withdrawals "
+                "SELECT id,kind,amount,item_key,status,created FROM g_withdrawals "
                 "WHERE user_id=? ORDER BY id DESC LIMIT 10",
                 (uid,),
             )
@@ -256,7 +256,7 @@ def open_free(uid, name, case_id):
     with tx() as db:
         _touch(db, uid, name)
         row = db.execute(
-            "SELECT last FROM free_opens WHERE user_id=? AND case_id=?", (uid, case_id)
+            "SELECT last FROM g_free_opens WHERE user_id=? AND case_id=?", (uid, case_id)
         ).fetchone()
         if row:
             if case["cooldown"] is None:
@@ -266,11 +266,11 @@ def open_free(uid, name, case_id):
                 raise Fail(f"Следующее открытие через {_fmt_wait(left)}")
         key = RNG.choices(list(case["drops"]), weights=list(case["drops"].values()))[0]
         iid = db.execute(
-            "INSERT INTO items(user_id,key,status,created) VALUES(?,?,'owned',?)",
+            "INSERT INTO g_items(user_id,key,status,created) VALUES(?,?,'owned',?)",
             (uid, key, now),
         ).lastrowid
         db.execute(
-            "INSERT INTO free_opens(user_id,case_id,last) VALUES(?,?,?) "
+            "INSERT INTO g_free_opens(user_id,case_id,last) VALUES(?,?,?) "
             "ON CONFLICT(user_id,case_id) DO UPDATE SET last=excluded.last",
             (uid, case_id, now),
         )
@@ -281,12 +281,12 @@ def claim_task(uid, name, task_id):
     with tx() as db:
         _touch(db, uid, name)
         cur = db.execute(
-            "INSERT OR IGNORE INTO tasks_done(user_id,task_id,created) VALUES(?,?,?)",
+            "INSERT OR IGNORE INTO g_tasks_done(user_id,task_id,created) VALUES(?,?,?)",
             (uid, task_id, int(time.time())),
         )
         if cur.rowcount == 0:
             raise Fail("Награда за это задание уже получена")
-        db.execute("UPDATE users SET balance=balance+? WHERE id=?", (TASK_REWARD, uid))
+        db.execute("UPDATE g_users SET balance=balance+? WHERE id=?", (TASK_REWARD, uid))
         bal = _balance(db, uid)
     return {"balance": bal, "got": TASK_REWARD}
 
@@ -294,14 +294,14 @@ def claim_task(uid, name, task_id):
 def register_referral(invitee, inviter, premium, name):
     """Возвращает (inviter, число друзей с Premium) если реферал засчитан, иначе None."""
     with tx() as db:
-        known = db.execute("SELECT 1 FROM users WHERE id=?", (invitee,)).fetchone()
+        known = db.execute("SELECT 1 FROM g_users WHERE id=?", (invitee,)).fetchone()
         _touch(db, invitee, name)
         if known or inviter == invitee:
             return None
-        if not db.execute("SELECT 1 FROM users WHERE id=?", (inviter,)).fetchone():
+        if not db.execute("SELECT 1 FROM g_users WHERE id=?", (inviter,)).fetchone():
             return None
         db.execute(
-            "INSERT OR IGNORE INTO referrals(invitee,inviter,premium,created) VALUES(?,?,?,?)",
+            "INSERT OR IGNORE INTO g_referrals(invitee,inviter,premium,created) VALUES(?,?,?,?)",
             (invitee, inviter, 1 if premium else 0, int(time.time())),
         )
         return (inviter, _ref_count(db, inviter)) if premium else None
@@ -319,14 +319,14 @@ def open_case(uid, name, case_id):
     with tx() as db:
         _touch(db, uid, name)
         cur = db.execute(
-            "UPDATE users SET balance=balance-? WHERE id=? AND balance>=?",
+            "UPDATE g_users SET balance=balance-? WHERE id=? AND balance>=?",
             (case["price"], uid, case["price"]),
         )
         if cur.rowcount == 0:
             raise Fail("Не хватает Stars. Пополни баланс в кошельке.")
         key = RNG.choices(list(case["drops"]), weights=list(case["drops"].values()))[0]
         iid = db.execute(
-            "INSERT INTO items(user_id,key,status,created) VALUES(?,?,'owned',?)",
+            "INSERT INTO g_items(user_id,key,status,created) VALUES(?,?,'owned',?)",
             (uid, key, int(time.time())),
         ).lastrowid
         bal = _balance(db, uid)
@@ -335,7 +335,7 @@ def open_case(uid, name, case_id):
 
 def _owned(db, uid, item_id):
     row = db.execute(
-        "SELECT key FROM items WHERE id=? AND user_id=? AND status='owned'", (item_id, uid)
+        "SELECT key FROM g_items WHERE id=? AND user_id=? AND status='owned'", (item_id, uid)
     ).fetchone()
     if not row:
         raise Fail("Предмет не найден или уже недоступен")
@@ -349,8 +349,8 @@ def sell_item(uid, name, item_id):
         if ITEMS[key].get("nft"):
             raise Fail("NFT нельзя продать, его можно только вывести")
         value = ITEMS[key]["value"]
-        db.execute("UPDATE items SET status='sold' WHERE id=?", (item_id,))
-        db.execute("UPDATE users SET balance=balance+? WHERE id=?", (value, uid))
+        db.execute("UPDATE g_items SET status='sold' WHERE id=?", (item_id,))
+        db.execute("UPDATE g_users SET balance=balance+? WHERE id=?", (value, uid))
         bal = _balance(db, uid)
     return {"balance": bal, "got": value}
 
@@ -369,12 +369,12 @@ def upgrade(uid, name, item_id, target):
         chance = UPGRADE_EDGE * sv / tv
         if chance < 0.01:
             raise Fail("Слишком маленький шанс. Выбери цель поближе.")
-        db.execute("UPDATE items SET status='used' WHERE id=?", (item_id,))
+        db.execute("UPDATE g_items SET status='used' WHERE id=?", (item_id,))
         win = RNG.random() < chance
         new_item = None
         if win:
             iid = db.execute(
-                "INSERT INTO items(user_id,key,status,created) VALUES(?,?,'owned',?)",
+                "INSERT INTO g_items(user_id,key,status,created) VALUES(?,?,'owned',?)",
                 (uid, target, int(time.time())),
             ).lastrowid
             new_item = {"id": iid, "key": target}
@@ -385,12 +385,12 @@ def credit_payment(uid, charge_id, amount) -> bool:
     with tx() as db:
         _touch(db, uid, str(uid))
         cur = db.execute(
-            "INSERT OR IGNORE INTO payments(charge_id,user_id,amount,created) VALUES(?,?,?,?)",
+            "INSERT OR IGNORE INTO g_payments(charge_id,user_id,amount,created) VALUES(?,?,?,?)",
             (charge_id, uid, amount, int(time.time())),
         )
         if cur.rowcount == 0:
             return False
-        db.execute("UPDATE users SET balance=balance+? WHERE id=?", (amount, uid))
+        db.execute("UPDATE g_users SET balance=balance+? WHERE id=?", (amount, uid))
     return True
 
 
@@ -401,13 +401,13 @@ def request_withdraw(uid, name, kind, amount, item_id):
             if amount < MIN_WITHDRAW:
                 raise Fail(f"Минимальный вывод: {MIN_WITHDRAW}★")
             cur = db.execute(
-                "UPDATE users SET balance=balance-? WHERE id=? AND balance>=?",
+                "UPDATE g_users SET balance=balance-? WHERE id=? AND balance>=?",
                 (amount, uid, amount),
             )
             if cur.rowcount == 0:
                 raise Fail("Не хватает Stars на балансе")
             wid = db.execute(
-                "INSERT INTO withdrawals(user_id,kind,amount,status,created) "
+                "INSERT INTO g_withdrawals(user_id,kind,amount,status,created) "
                 "VALUES(?,?,?,'pending',?)",
                 (uid, "stars", amount, int(time.time())),
             ).lastrowid
@@ -422,9 +422,9 @@ def request_withdraw(uid, name, kind, amount, item_id):
                         f"Сейчас: {have}"
                     )
             amount = ITEMS[key]["value"]
-            db.execute("UPDATE items SET status='pending' WHERE id=?", (item_id,))
+            db.execute("UPDATE g_items SET status='pending' WHERE id=?", (item_id,))
             wid = db.execute(
-                "INSERT INTO withdrawals(user_id,kind,amount,item_id,item_key,status,created) "
+                "INSERT INTO g_withdrawals(user_id,kind,amount,item_id,item_key,status,created) "
                 "VALUES(?,?,?,?,?,'pending',?)",
                 (uid, "item", amount, item_id, key, int(time.time())),
             ).lastrowid
@@ -437,31 +437,31 @@ def request_withdraw(uid, name, kind, amount, item_id):
 def resolve_withdrawal(wid, ok):
     with tx() as db:
         row = db.execute(
-            "SELECT * FROM withdrawals WHERE id=? AND status='pending'", (wid,)
+            "SELECT * FROM g_withdrawals WHERE id=? AND status='pending'", (wid,)
         ).fetchone()
         if not row:
             raise Fail("Заявка уже обработана")
         if ok:
-            db.execute("UPDATE withdrawals SET status='done' WHERE id=?", (wid,))
+            db.execute("UPDATE g_withdrawals SET status='done' WHERE id=?", (wid,))
             if row["kind"] == "item":
-                db.execute("UPDATE items SET status='withdrawn' WHERE id=?", (row["item_id"],))
+                db.execute("UPDATE g_items SET status='withdrawn' WHERE id=?", (row["item_id"],))
         else:
-            db.execute("UPDATE withdrawals SET status='rejected' WHERE id=?", (wid,))
+            db.execute("UPDATE g_withdrawals SET status='rejected' WHERE id=?", (wid,))
             if row["kind"] == "stars":
                 db.execute(
-                    "UPDATE users SET balance=balance+? WHERE id=?", (row["amount"], row["user_id"])
+                    "UPDATE g_users SET balance=balance+? WHERE id=?", (row["amount"], row["user_id"])
                 )
             else:
-                db.execute("UPDATE items SET status='owned' WHERE id=?", (row["item_id"],))
+                db.execute("UPDATE g_items SET status='owned' WHERE id=?", (row["item_id"],))
     return dict(row)
 
 
 def get_stats():
     with tx() as db:
-        users = db.execute("SELECT COUNT(*) FROM users").fetchone()[0]
-        held = db.execute("SELECT COALESCE(SUM(balance),0) FROM users").fetchone()[0]
-        dep = db.execute("SELECT COALESCE(SUM(amount),0) FROM payments").fetchone()[0]
-        pend = db.execute("SELECT COUNT(*) FROM withdrawals WHERE status='pending'").fetchone()[0]
+        users = db.execute("SELECT COUNT(*) FROM g_users").fetchone()[0]
+        held = db.execute("SELECT COALESCE(SUM(balance),0) FROM g_users").fetchone()[0]
+        dep = db.execute("SELECT COALESCE(SUM(amount),0) FROM g_payments").fetchone()[0]
+        pend = db.execute("SELECT COUNT(*) FROM g_withdrawals WHERE status='pending'").fetchone()[0]
     return users, held, dep, pend
 
 
