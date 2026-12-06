@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GiftUp</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="logo">🎁 GiftUp</div><div class="bal" id="bal">0 🪙</div></header>
+<main id="view"></main>
+<nav>
+ <button data-t="play" class="on">🎰<span>Играть</span></button>
+ <button data-t="tasks">✅<span>Задания</span></button>
+ <button data-t="inv">🎒<span>Инвентарь</span></button>
+ <button data-t="top">💳<span>Баланс</span></button>
+ <button data-t="help">🛟<span>Поддержка</span></button>
+</nav>
+<div id="modal" class="modal hidden"></div><div id="toast"></div>
+<script src="app.js"></script></body></html>
