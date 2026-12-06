@@ -32,6 +32,7 @@ app = FastAPI(lifespan=lifespan)
 
 
 CHANNEL = os.getenv("CHANNEL_CHAT", "@kPo4wVFR442MzRi")  # бот должен быть админом канала
+REQUIRE_SUB = os.getenv("REQUIRE_SUB", "0") == "1"  # 1 = без подписки приложение закрыто
 _seen = {}
 
 
@@ -41,7 +42,7 @@ async def need(b):
         uid = game.auth(b.get("init", ""))
     except Exception:
         raise HTTPException(401, "Открой приложение через Telegram")
-    if BOT is None or _seen.get(uid, 0) > time.time():
+    if BOT is None or not REQUIRE_SUB or _seen.get(uid, 0) > time.time():
         return uid
     try:
         m = await BOT.get_chat_member(CHANNEL, uid)
@@ -91,6 +92,43 @@ async def topup(b: dict):
         payload=f"top:{uid}", provider_token="", currency="XTR",
         prices=[LabeledPrice(label="Пополнение", amount=amount)])
     return {"link": link}
+
+
+@app.post("/api/claim")
+async def claim(b: dict):
+    uid = await need(b)
+    if BOT is None:
+        raise HTTPException(503, "Бот не запущен")
+    try:
+        m = await BOT.get_chat_member(CHANNEL, uid)
+    except Exception:
+        raise HTTPException(503, "Не удалось проверить подписку, попробуй позже")
+    if m.status in ("left", "kicked") or (m.status == "restricted" and not m.is_member):
+        raise HTTPException(400, "Сначала подпишись на канал")
+    return run(game.claim, uid, b.get("task"))
+
+
+@app.post("/api/sell")
+async def sell(b: dict):
+    return run(game.sell, await need(b), b.get("item"))
+
+
+_dep = {}
+
+
+@app.post("/api/deposit")
+async def deposit(b: dict):
+    uid = await need(b)
+    if _dep.get(uid, 0) > time.time():
+        raise HTTPException(400, "Заявка уже отправлена, подожди минуту")
+    _dep[uid] = time.time() + 60
+    for a in game.ADMINS:
+        try:
+            await BOT.send_message(a, f"Заявка на внесение NFT от {uid} (tg://user?id={uid}).\n"
+                                      f"Проверь подарок и начисли: /give {uid} <номер предмета>, список: /tiers")
+        except Exception:
+            pass
+    return {"ok": True}
 
 
 @app.post("/api/withdraw")
