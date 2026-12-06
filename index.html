@@ -27,7 +27,7 @@ nav button{flex:1;padding:11px;border-radius:14px;background:none;color:var(--dm
 .grid .cell{flex:1 1 auto;margin:0;width:100%}.row{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}.row .cell{cursor:pointer}
 .sheet{position:fixed;inset:0;background:#05060dcc;z-index:20;display:flex;align-items:flex-end}
 .sh{width:100%;max-height:92vh;overflow:auto;background:var(--bg);border:1px solid var(--ln);border-radius:26px 26px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
-.hid{display:none}.x{float:right;background:var(--p);border-radius:50%;width:32px;height:32px}
+.cell{position:relative}.cell.nft{background:linear-gradient(160deg,#35208f,#12142e)}.tag{position:absolute;top:4px;right:5px;font-size:9px;font-weight:800;color:#59d7ff}.hid{display:none}.x{float:right;background:var(--p);border-radius:50%;width:32px;height:32px}
 #roul{position:relative;overflow:hidden;margin:14px 0;border-radius:16px;background:#0a0c18;padding:10px 0}
 #roul:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--amb);box-shadow:0 0 14px var(--amb)}
 #strip{display:flex;width:max-content}
@@ -42,7 +42,7 @@ nav button{flex:1;padding:11px;border-radius:14px;background:none;color:var(--dm
 </style></head><body>
 <header><div class="bal"><span id="bal">0</span>⭐<button class="plus" id="plus">+</button></div><button class="ghost" id="sup">Поддержка</button></header>
 <main id="v"></main>
-<nav><button data-t="cases" class="on">Кейсы</button><button data-t="up">Апгрейд</button><button data-t="inv">Инвентарь</button></nav>
+<nav><button data-t="cases" class="on">Кейсы</button><button data-t="up">Апгрейд</button><button data-t="inv">Инвентарь</button><button data-t="tasks">Задания</button></nav>
 <div class="sheet hid" id="sheet"><div class="sh" id="sh"></div></div>
 <script>
 const tg=window.Telegram&&Telegram.WebApp;tg&&(tg.ready(),tg.expand());
@@ -50,15 +50,16 @@ const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const COL=['#9aa3c7','#c0c7e0','#5fd0ff','#ff8ad6','#ffb547','#6ff2c5','#ff7a59','#ffd23f'];
 const CH='kPo4wVFR442MzRi',SUP='barsikhdidh',WD='siktils';let S,tab='cases',busy=false,upI=null,upT=null;
 async function api(p,b={}){const r=await fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({init:tg?tg.initData:'',...b})});const j=await r.json().catch(()=>({}));if(r.status===403&&j.detail==='sub'){subScreen();throw new Error('Подпишись на канал')}if(!r.ok)throw new Error(j.detail||'Ошибка');return j}
-function toast(m){const e=document.createElement('div');e.id='toast';e.textContent=m;document.body.append(e);setTimeout(()=>e.remove(),2600)}
-const cell=(t,x='')=>{const o=S.tiers[t];return `<div class="cell ${x}" style="--c:${COL[t]}"><i>${o[1]}</i><b>${o[0]}</b><u>${o[2]}⭐</u></div>`};
+function toast(m,ok){const e=document.createElement('div');e.id='toast';if(ok)e.style.background='var(--mint)',e.style.color='#04210f';e.textContent=m;document.body.append(e);setTimeout(()=>e.remove(),2600)}
+const col=t=>{const v=S.tiers[t][2];return v<10?'#9aa3c7':v<30?'#5fd0ff':v<100?'#6ff2c5':v<400?'#ff8ad6':v<1500?'#ffb547':v<5000?'#ff7a59':'#ffd23f'};
+const cell=(t,x='')=>{const o=S.tiers[t];return `<div class="cell ${o[3]?'nft ':''}${x}" style="--c:${col(t)}">${o[3]?'<small class="tag">NFT</small>':''}<i>${o[1]}</i><b>${o[0]}</b><u>${o[2]}⭐</u></div>`};
 const head=()=>$('#bal').textContent=S.balance;
 const open=h=>{$('#sh').innerHTML=`<button class="x" onclick="shut()">✕</button>`+h;$('#sheet').classList.remove('hid')};
 const shut=()=>$('#sheet').classList.add('hid');
 const link=u=>tg?tg.openTelegramLink('https://t.me/'+u):open('https://t.me/'+u);
 async function load(){try{S=await api('me');head();show()}catch(e){if(e.message!=='Подпишись на канал')$('#v').innerHTML=`<p class="hint">${e.message}</p>`}}
 function subScreen(){shut();$('#v').innerHTML=ART+`<h2 style="text-align:center">Подпишись на канал</h2><p class="hint">Чтобы открывать кейсы, нужна подписка на наш канал.</p><button class="btn" onclick="link(CH)">Подписаться</button><button class="sm" onclick="load()">Я подписался, проверить</button>`}
-function show(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));({cases,up,inv})[tab]()}
+function show(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));({cases,up,inv,tasks})[tab]()}
 function cases(){$('#v').innerHTML='<h2>Кейсы</h2><div class="grid">'+S.cases.map(c=>`<div class="card" onclick="caseSheet('${c.id}')"><div class="ic">${c.icon}</div><b>${c.name}</b><span>${c.price} ⭐</span></div>`).join('')+'</div>'}
 function caseSheet(id){const c=S.cases.find(x=>x.id===id);
 open(`<h2>${c.icon} ${c.name}</h2><div id="roul"><div id="strip">${c.drops.map(d=>cell(d.t)).join('')}</div></div><div id="res"></div>
@@ -85,7 +86,12 @@ async function doUp(){if(busy)return;busy=true;$('#ub').disabled=true;$('#g').cl
 try{const r=await api('upgrade',{item:upI,target:upT});await sleep(1500);S.items=S.items.filter(i=>i.id!==upI);if(r.win)S.items.unshift({id:r.id,tier:r.tier});
 const o=S.tiers[r.tier];upI=upT=null;up();$('#ur').innerHTML=r.win?`<b style="color:var(--mint);font-size:17px">Успех! ${o[1]} ${o[0]}</b>`:`<b style="color:var(--red);font-size:17px">Не повезло. Предмет сгорел</b>`}
 catch(e){toast(e.message);up()}busy=false}
-function inv(){$('#v').innerHTML='<h2>Инвентарь</h2>'+(S.items.length?'<div class="grid">'+S.items.map(i=>`<div>${cell(i.tier).replace('flex:0 0 90px','')}<button class="sm" onclick="wd(${i.id})">Вывести</button></div>`).join('')+'</div>':'<p class="hint">Пока пусто. Открой первый кейс!</p>')}
+function inv(){$('#v').innerHTML='<h2>Инвентарь</h2><button class="sm" style="margin:0 0 12px" onclick="depo()">Внести NFT</button>'+(S.items.length?'<div class="grid">'+S.items.map(i=>`<div>${cell(i.tier)}<button class="sm" onclick="sell(${i.id})">Продать за ${Math.floor(S.tiers[i.tier][2]*9/10)} ⭐</button><button class="sm" onclick="wd(${i.id})">Вывести</button></div>`).join('')+'</div>':'<p class="hint">Пока пусто. Открой первый кейс!</p>')}
+async function sell(id){try{const r=await api('sell',{item:id});S.balance=r.balance;S.items=S.items.filter(i=>i.id!==id);head();inv();toast('Продано за '+r.price+' ⭐',1)}catch(e){toast(e.message)}}
+function depo(){open(ART+`<h2 style="text-align:center">Внести NFT</h2><p class="hint">Отправь NFT-подарок пользователю <b>@${WD}</b>, затем нажми «Я отправил». После проверки NFT появится в инвентаре.</p><button class="btn" onclick="link(WD)">Открыть @${WD}</button><button class="sm" onclick="sent()">Я отправил</button><button class="sm" onclick="link(SUP)">Поддержка @${SUP}</button>`)}
+async function sent(){try{await api('deposit');shut();toast('Заявка отправлена',1)}catch(e){toast(e.message)}}
+function tasks(){$('#v').innerHTML='<h2>Задания</h2><p class="hint">Выполняй задания и получай бесплатные ⭐</p>'+S.tasks.map(t=>`<div class="card" style="margin-bottom:12px;text-align:left"><b>${t.title}</b><span>+${t.reward} ⭐</span>${t.done?'<p class="hint" style="text-align:left;color:var(--mint)">Выполнено ✓</p>':`<button class="sm" onclick="link('${t.link}')">Подписаться</button><button class="btn amb" style="margin-top:8px;padding:10px" onclick="claim('${t.id}')">Проверить и забрать</button>`}</div>`).join('')}
+async function claim(id){try{const r=await api('claim',{task:id});S.balance=r.balance;S.tasks.find(t=>t.id===id).done=true;head();tasks();toast('+'+r.reward+' ⭐',1)}catch(e){toast(e.message)}}
 const ART=`<svg class="art" viewBox="0 0 240 200"><defs><radialGradient id="a" cx="50%" cy="55%" r="55%"><stop offset="0" stop-color="#7b5cff" stop-opacity=".7"/><stop offset="1" stop-color="#7b5cff" stop-opacity="0"/></radialGradient><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a35cff"/><stop offset="1" stop-color="#5b3df0"/></linearGradient><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs>
 <circle cx="120" cy="110" r="95" fill="url(#a)"/><rect x="62" y="96" width="116" height="80" rx="12" fill="url(#b)"/><rect x="54" y="76" width="132" height="30" rx="10" fill="#8f6bff"/><rect x="110" y="76" width="20" height="100" fill="url(#c)"/><path d="M120 76C96 36 62 52 90 74zM120 76C144 36 178 52 150 74z" fill="url(#c)"/>
 <g fill="#ffd23f"><path d="M40 50l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><path d="M200 36l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><circle cx="26" cy="130" r="5"/><circle cx="214" cy="120" r="7"/><circle cx="196" cy="168" r="4"/></g></svg>`;
