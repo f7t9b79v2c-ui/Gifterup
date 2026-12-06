@@ -1,1 +1,26 @@
 
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>Магазин подписок</title>
+<style>
+  body { margin:0; font-family: system-ui, sans-serif; background:#12141a; color:#eceef4; padding:20px; }
+  h1 { font-size:22px; margin:0 0 16px; }
+  .item { display:flex; justify-content:space-between; align-items:center; gap:12px;
+          background:#1b1e27; border:1px solid #2b2f3b; border-radius:12px; padding:14px 16px; margin-bottom:10px; }
+  .item b { display:block; }
+  .item span { font-size:13px; opacity:.7; }
+  button { background:#7c93ff; color:#fff; border:0; border-radius:8px; padding:10px 16px; font-size:15px; }
+</style>
+</head>
+<body>
+  <h1>Подписки на нейросети</h1>
+  <div class="item"><div><b>ChatGPT Plus</b><span>1 месяц</span></div><button>Купить</button></div>
+  <div class="item"><div><b>Claude Pro</b><span>1 месяц</span></div><button>Купить</button></div>
+  <div class="item"><div><b>Midjourney</b><span>1 месяц</span></div><button>Купить</button></div>
+  <script>if (window.Telegram && Telegram.WebApp) Telegram.WebApp.ready();</script>
+</body>
+</html>
