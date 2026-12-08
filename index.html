@@ -1,369 +1,115 @@
 <!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
+<html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Gifterup</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<title>Gifterup</title>
 <style>
-:root{--bg:#0f1226;--panel:#1a1e3c;--panel2:#252a52;--line:#343a6b;--text:#f3f1ff;--muted:#9aa0c9;
---gold:#ffcb52;--mint:#4de3b2;--red:#ff6b7d;--acc:linear-gradient(135deg,#7c5cff,#c44dff);
---r1:#6f6a93;--r2:#5b9dff;--r3:#b27cff;--r4:#ffcb52}
+:root{--bg:#0d0f1e;--p:#171a33;--p2:#1f2347;--ln:#2a2f5a;--tx:#eef0ff;--dm:#8c91b8;--vio:#7b5cff;--amb:#ffb547;--mint:#3ddc97;--red:#ff5d73}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Rubik',system-ui,sans-serif;font-size:15px}
-body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
-button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;padding:0}
-button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;background:var(--bg);
- padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
-.logo{display:flex;align-items:center;gap:6px;font-weight:800;font-size:17px;letter-spacing:-.02em;margin-right:auto}
-.logo span{background:linear-gradient(90deg,#fff,#c9b8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.bal{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:7px 12px;font-weight:700;color:var(--gold)}
-.dep{background:var(--acc);border-radius:20px;padding:8px 14px;font-weight:700;font-size:14px}
-.ava{width:36px;height:36px;border-radius:50%;background:var(--panel2);border:2px solid var(--line);font-weight:700}
-main{padding:6px 14px 14px}
-h2{font-size:22px;font-weight:800;margin:14px 0 12px;letter-spacing:-.02em}
-.muted{color:var(--muted);font-size:13px}
+body{margin:0;background:radial-gradient(120% 60% at 50% -10%,#2a1f6b 0,var(--bg) 60%) fixed;color:var(--tx);font:15px/1.35 system-ui,sans-serif;padding-bottom:84px;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;position:sticky;top:0;background:#0d0f1ecc;backdrop-filter:blur(10px);z-index:5}
+.bal{display:flex;align-items:center;gap:10px;background:var(--p);border:1px solid var(--ln);border-radius:30px;padding:6px 6px 6px 16px;font-weight:700;font-size:17px}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.plus{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--amb),#ff8a3d);color:#2a1500;font-size:20px;font-weight:700}
+.ghost{background:var(--p);border:1px solid var(--ln);border-radius:20px;padding:8px 14px;color:var(--dm)}
+main{padding:0 16px}h2{margin:6px 0 12px;font-size:22px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.art svg{display:block;width:100%;height:100%}
-.tile{position:relative;aspect-ratio:3/4;border-radius:20px;overflow:hidden;border:1px solid var(--line);text-align:left}
-.tile .art{position:absolute;inset:0}
-.cap{position:absolute;left:0;right:0;bottom:0;padding:34px 12px 12px;background:linear-gradient(transparent,rgba(10,12,30,.92))}
-.cap b{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em}
-.cap small{color:#cfd3f5}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;text-align:left;display:flex;flex-direction:column}
-.card .art{aspect-ratio:4/3}
-.cb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px}
-.cb b{font-size:16px}
-.card>small{padding:0 12px 10px;margin-top:-4px}
-.go{background:var(--acc);border-radius:14px;padding:9px 6px;text-align:center;font-weight:700}
-.go.gold{background:linear-gradient(135deg,#ffcb52,#ff9a3c);color:#3a2300}
-.go.off{background:var(--panel2);color:var(--muted)}
-.btn{background:var(--acc);font-weight:700;border-radius:14px;padding:13px 16px;width:100%;text-align:center}
-.btn.alt{background:var(--panel2)}
-.btn:disabled{opacity:.45;cursor:default}
-.row{display:flex;gap:8px}.row>*{flex:1}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.chip{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px 10px;min-width:74px;text-align:center}
-.chip .e{font-size:28px;display:block}.chip small{color:var(--muted)}
-.chip.on{border-color:var(--gold);background:var(--panel2)}
-.r1{border-bottom:3px solid var(--r1)}.r2{border-bottom:3px solid var(--r2)}.r3{border-bottom:3px solid var(--r3)}.r4{border-bottom:3px solid var(--r4)}
-.item{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:10px}
-.item .e{font-size:34px}.item .t{flex:1}.item .t b{display:block}
-.item .btn{width:auto;padding:9px 12px;font-size:13px}
-.back{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 14px;margin-top:6px}
-.bar{height:10px;border-radius:6px;background:var(--panel2);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
-nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;display:flex;
- background:rgba(26,30,60,.93);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:26px;padding:6px}
-nav button{flex:1;padding:12px 0;border-radius:20px;color:var(--muted);font-weight:500;font-size:14px}
-nav button.on{background:var(--panel2);color:var(--text);font-weight:700}
-input[type=number]{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:12px;font:inherit}
-.sheet{position:fixed;inset:0;z-index:20;background:rgba(8,6,20,.78);display:flex;align-items:flex-end}
-.sheet>div{background:var(--bg);border-radius:24px 24px 0 0;border:1px solid var(--line);width:100%;max-height:90vh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
-.sheet .art{height:110px;border-radius:16px;overflow:hidden;margin-bottom:12px}
-.drop{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
-.drop .e{font-size:24px}.drop .n{flex:1}
-.reel{position:relative;overflow:hidden;border-radius:16px;background:var(--panel);border:1px solid var(--line);margin:8px 0 16px;height:112px}
-.track{display:flex;height:100%;align-items:center;will-change:transform}
-.cell{flex:0 0 88px;margin:0 4px;height:92px;background:var(--panel2);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:36px}
-.cell small{font-size:12px;color:var(--muted)}
-.reel::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;background:var(--gold);transform:translateX(-50%)}
-.result{text-align:center}.result .big{font-size:84px;line-height:1.1}
-.win{color:var(--mint)}.lose{color:var(--red)}
-.nftbadge{display:inline-block;border-radius:8px;padding:1px 7px;font-size:11px;background:var(--r3);color:#fff;margin-left:6px}
-.pill{display:inline-block;border-radius:10px;padding:3px 9px;font-size:12px;background:var(--panel2)}
-.pill.done{color:var(--mint)}.pill.rejected{color:var(--red)}.pill.pending{color:var(--gold)}
-#toast{position:fixed;left:16px;right:16px;top:calc(64px + env(safe-area-inset-top));z-index:30;background:var(--red);color:#fff;border-radius:14px;padding:12px 14px;display:none;text-align:center}
-#toast.ok{background:var(--mint);color:#052d1f}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
-</head>
-<body>
-<header>
- <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#ff5fa8"/></linearGradient></defs><rect width="30" height="30" rx="9" fill="url(#lg)"/><rect x="7" y="13" width="16" height="10" rx="2" fill="#fff"/><rect x="6" y="10" width="18" height="5" rx="2" fill="#fff" opacity=".85"/><rect x="14" y="10" width="2" height="13" fill="#c44dff"/><path d="M15 10C11 4 8 7 11 10ZM15 10C19 4 22 7 19 10Z" fill="#fff"/></svg><span>Gifterup</span></div>
- <div class="bal"><span id="bal">0</span> ★</div>
- <button class="dep" id="dep">Пополнить</button>
- <button class="ava" id="ava">?</button>
-</header>
-<main id="main"><p class="muted">Загрузка…</p></main>
-<nav>
- <button data-t="games">Игры</button><button data-t="cases">Кейсы</button>
- <button data-t="tasks">Задания</button><button data-t="bonus">Бонусы</button>
-</nav>
-<div id="toast"></div><div id="sheetRoot"></div>
+.card{background:linear-gradient(160deg,var(--p2),var(--p));border:1px solid var(--ln);border-radius:20px;padding:16px 12px;text-align:center}
+.card .ic{font-size:46px;width:84px;height:84px;margin:0 auto 8px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#7b5cff55,#7b5cff10 70%);box-shadow:0 0 28px #7b5cff44}
+.card b{display:block}.card span{color:var(--amb);font-weight:700}
+.btn{width:100%;padding:14px;border-radius:16px;font-weight:700;font-size:16px;background:linear-gradient(135deg,var(--vio),#a35cff);box-shadow:0 8px 24px #7b5cff55}
+.btn.amb{background:linear-gradient(135deg,var(--amb),#ff8a3d);color:#2a1500;box-shadow:0 8px 24px #ff8a3d44}.btn:disabled{opacity:.45}
+.sm{padding:8px;border-radius:12px;background:var(--p2);border:1px solid var(--ln);width:100%;margin-top:8px;font-size:13px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#0d0f1ee6;backdrop-filter:blur(12px);border-top:1px solid var(--ln);z-index:5}
+nav button{flex:1;padding:11px;border-radius:14px;background:none;color:var(--dm);font-weight:600}nav .on{background:var(--p2);color:var(--tx)}
+.cell{flex:0 0 90px;margin:0 3px;height:104px;border-radius:14px;background:var(--p);border:1px solid var(--c);box-shadow:inset 0 -26px 30px -22px var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;cursor:default}
+.cell i{font-style:normal;font-size:34px}.cell u{text-decoration:none;color:var(--dm)}.cell.sel{outline:3px solid var(--tx)}
+.grid .cell{flex:1 1 auto;margin:0;width:100%}.row{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}.row .cell{cursor:pointer}
+.sheet{position:fixed;inset:0;background:#05060dcc;z-index:20;display:flex;align-items:flex-end}
+.sh{width:100%;max-height:92vh;overflow:auto;background:var(--bg);border:1px solid var(--ln);border-radius:26px 26px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
+.cell{position:relative}.cell.nft{background:linear-gradient(160deg,#35208f,#12142e)}.tag{position:absolute;top:4px;right:5px;font-size:9px;font-weight:800;color:#59d7ff}.card.cs{position:relative;overflow:hidden;border-color:var(--c);background:radial-gradient(120% 80% at 50% 0,color-mix(in srgb,var(--c) 35%,transparent),var(--p) 70%)}.bx{width:112px;height:100px;filter:drop-shadow(0 6px 14px color-mix(in srgb,var(--c,#7b5cff) 55%,transparent))}.bx.big{display:block;margin:0 auto;width:140px;height:124px}
+.card small{display:block;margin:4px 0 8px;font-size:15px;letter-spacing:2px}.pr{display:inline-block;background:#0007;border:1px solid var(--c);border-radius:20px;padding:4px 14px;color:var(--tx)!important}
+.chip{flex:0 0 auto;background:var(--p2);border:1px solid var(--ln);border-radius:20px;padding:8px 16px;font-weight:700}.hid{display:none}.x{float:right;background:var(--p);border-radius:50%;width:32px;height:32px}
+#roul{position:relative;overflow:hidden;margin:14px 0;border-radius:16px;background:#0a0c18;padding:10px 0}
+#roul:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--amb);box-shadow:0 0 14px var(--amb)}
+#strip{display:flex;width:max-content}
+.odds{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--ln);font-size:14px}.odds em{font-style:normal;color:var(--dm)}
+.gauge{width:170px;height:170px;border-radius:50%;margin:10px auto;display:grid;place-items:center;background:conic-gradient(var(--mint) calc(var(--p)*1%),var(--p2) 0)}
+.gauge div{width:136px;height:136px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:30px;font-weight:800}
+.gauge.go{animation:sp 1.4s ease-in}@keyframes sp{to{transform:rotate(720deg)}}
+.art{display:block;margin:0 auto 6px;width:230px;max-width:70%}
+.hint{color:var(--dm);font-size:13px;text-align:center;margin:6px 0 12px}
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--red);padding:10px 16px;border-radius:14px;z-index:40;font-weight:600}
+@media(prefers-reduced-motion:reduce){.gauge.go{animation:none}}
+</style></head><body>
+<header><div class="bal"><span id="bal">0</span>⭐<button class="plus" id="plus">+</button></div><button class="ghost" id="sup">Поддержка</button></header>
+<main id="v"></main>
+<nav><button data-t="cases" class="on">Кейсы</button><button data-t="up">Апгрейд</button><button data-t="inv">Инвентарь</button><button data-t="tasks">Задания</button></nav>
+<div class="sheet hid" id="sheet"><div class="sh" id="sh"></div></div>
 <script>
-const tg = window.Telegram && window.Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
-const $ = s => document.querySelector(s);
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let S = null, tab = 'games', page = null, upSrc = null, upDst = null, gid = 0;
-
-/* ───── графика: рисуем сами ───── */
-const PAL = {start:['#3fb6ff','#2a62ff'], gold:['#ffcb52','#ff8a2a'], premium:['#ff5fa8','#9b4dff'],
-  free_sub:['#4de3b2','#1b9be0'], free_nft:['#b27cff','#ff5fa8'], cases:['#7c5cff','#2ad4ff'], up:['#ffb347','#ff5a5f'], inv:['#4de3b2','#3a7bff']};
-const SHAPE = {start:'gift', gold:'chest', premium:'crown', free_sub:'balloon', free_nft:'gem'};
-function art(kind, c1, c2) {
-  const g = 'g' + (gid++);
-  const spark = [[30,28,7],[165,36,9],[44,112,6],[160,108,7],[100,16,5]].map(([x,y,r]) =>
-    `<path d="M${x} ${y-r}L${x+r*.3} ${y-r*.3}L${x+r} ${y}L${x+r*.3} ${y+r*.3}L${x} ${y+r}L${x-r*.3} ${y+r*.3}L${x-r} ${y}L${x-r*.3} ${y-r*.3}Z" fill="#fff" opacity=".85"/>`).join('');
-  const rays = [0,60,120,180,240,300].map(a => `<path d="M100 78L88 -60H112Z" transform="rotate(${a} 100 78)"/>`).join('');
-  const B = `url(#${g}b)`;
-  const sh = {
-    gift: `<rect x="60" y="70" width="80" height="52" rx="8" fill="${B}"/><rect x="54" y="54" width="92" height="22" rx="7" fill="${B}"/><rect x="54" y="54" width="92" height="22" rx="7" fill="#fff" opacity=".2"/><rect x="94" y="54" width="12" height="68" fill="#fff" opacity=".92"/><path d="M100 54C84 28 60 40 74 54ZM100 54C116 28 140 40 126 54Z" fill="#fff"/>`,
-    chest: `<rect x="48" y="66" width="104" height="56" rx="10" fill="${B}"/><path d="M48 76a52 30 0 0 1 104 0V66a52 34 0 0 0-104 0Z" fill="#fff" opacity=".28"/><rect x="48" y="84" width="104" height="8" fill="#fff" opacity=".3"/><circle cx="100" cy="92" r="11" fill="#fff"/><rect x="97" y="90" width="6" height="12" rx="2" fill="${c2}"/>`,
-    crown: `<path d="M52 116L46 58L82 84L100 46L118 84L154 58L148 116Z" fill="${B}"/><path d="M52 116L46 58L82 84L100 46L118 84L154 58L148 116Z" fill="#fff" opacity=".18"/><rect x="52" y="108" width="96" height="14" rx="5" fill="#fff" opacity=".9"/><circle cx="100" cy="94" r="7" fill="#fff"/>`,
-    balloon: `<ellipse cx="100" cy="76" rx="36" ry="44" fill="${B}"/><ellipse cx="86" cy="60" rx="9" ry="14" fill="#fff" opacity=".35"/><path d="M100 120l-7 9h14z" fill="${c2}"/><path d="M100 129C92 140 108 146 100 158" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
-    gem: `<path d="M64 62L82 40H118L136 62L100 122Z" fill="${B}"/><path d="M64 62H136L100 122Z" fill="#000" opacity=".16"/><path d="M82 40L90 62L100 40L110 62L118 40" stroke="#fff" stroke-width="2.5" fill="none" opacity=".8"/>`,
-    bolt: `<path d="M112 30L66 86H96L84 124L136 62H104Z" fill="${B}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`,
-    bag: `<path d="M74 52C74 34 126 34 126 52" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="56" y="52" width="88" height="72" rx="18" fill="${B}"/><rect x="76" y="86" width="48" height="26" rx="9" fill="#fff" opacity=".28"/><rect x="92" y="94" width="16" height="6" rx="3" fill="#fff"/>`
-  }[kind];
-  return `<div class="art"><svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice"><defs>
-    <linearGradient id="${g}k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2050"/><stop offset="1" stop-color="#0d1025"/></linearGradient>
-    <radialGradient id="${g}r"><stop offset="0" stop-color="${c1}" stop-opacity=".95"/><stop offset="1" stop-color="${c1}" stop-opacity="0"/></radialGradient>
-    <linearGradient id="${g}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
-    <rect width="200" height="150" fill="url(#${g}k)"/><g opacity=".16" fill="${c1}">${rays}</g>
-    <circle cx="100" cy="82" r="78" fill="url(#${g}r)" opacity=".7"/>${sh}${spark}</svg></div>`;
-}
-
-/* ───── общее ───── */
-async function api(path, body) {
-  const r = await fetch(path, {method: body ? 'POST' : 'GET',
-    headers: {'Content-Type': 'application/json', 'X-Init-Data': (tg && tg.initData) || ''},
-    body: body ? JSON.stringify(body) : undefined});
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d.detail || 'Ошибка сервера');
-  return d;
-}
-function toast(msg, ok) {
-  const t = $('#toast'); t.textContent = msg; t.className = ok ? 'ok' : ''; t.style.display = 'block';
-  clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 2800);
-}
-const ask = msg => new Promise(res => tg && tg.showConfirm ? tg.showConfirm(msg, res) : res(confirm(msg)));
-async function act(fn) { try { return await fn(); } catch (e) { toast(e.message); } }
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmtLeft = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} ч ${m} мин` : `${Math.max(m, 1)} мин`; };
-function openLink(u) { if (!u) return; if (tg && /^https:\/\/t\.me\//.test(u)) tg.openTelegramLink(u); else window.open(u, '_blank'); }
-const it = k => S.catalog[k];
-const rar = v => v < 50 ? 'r1' : v < 200 ? 'r2' : v < 600 ? 'r3' : 'r4';
-const owned = () => S.items.filter(i => i.status === 'owned' && !it(i.key).nft).sort((a, b) => it(a.key).value - it(b.key).value);
-const chip = (k, extra = '') => `<span class="e">${it(k).emoji}</span>${it(k).name}<br><small>${it(k).value}★</small>${extra}`;
-
-async function load() { S = await api('/api/state'); render(); }
-function render() {
-  $('#bal').textContent = S.user.balance;
-  $('#ava').textContent = String(S.user.name || '?')[0].toUpperCase();
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === tab && !page));
-  if (page === 'up') return vUp();
-  if (page === 'inv') return vInv();
-  ({games: vGames, cases: vCases, tasks: vTasks, bonus: vBonus})[tab]();
-}
-const backBtn = `<button class="back" id="back">‹ Назад</button>`;
-function bindBack() { const b = $('#back'); if (b) b.onclick = () => { page = null; render(); }; }
-document.querySelector('nav').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b || !S) return; tab = b.dataset.t; page = null; render();
-});
-$('#dep').onclick = () => S && walletSheet();
-$('#ava').onclick = () => { if (S) { page = 'inv'; render(); } };
-
-function sheet(html) {
-  $('#sheetRoot').innerHTML = `<div class="sheet"><div>${html}</div></div>`;
-  $('.sheet').addEventListener('click', e => { if (e.target.classList.contains('sheet') && !sheet.lock) closeSheet(); });
-}
-function closeSheet() { $('#sheetRoot').innerHTML = ''; sheet.lock = false; }
-
-/* ───── игры ───── */
-function vGames() {
-  const n = S.items.filter(i => i.status === 'owned').length;
-  const tile = (go, title, kind, pal, sub) => `<button class="tile" data-go="${go}">${art(kind, ...pal)}<div class="cap"><b>${title}</b><small>${sub}</small></div></button>`;
-  $('#main').innerHTML = `<h2>Игры</h2><div class="grid">
-    ${tile('cases', 'Кейсы', 'chest', PAL.cases, 'Открой и забери приз')}
-    ${tile('up', 'Апгрейд', 'bolt', PAL.up, 'Умножь предмет')}
-    ${tile('inv', 'Инвентарь', 'bag', PAL.inv, n + ' предметов')}
-    ${tile('cases', 'Подарок дня', 'balloon', PAL.free_sub, 'Бесплатно')}</div>`;
-  document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
-    if (b.dataset.go === 'cases') tab = 'cases'; else page = b.dataset.go; render();
-  });
-}
-
-/* ───── кейсы ───── */
-function vCases() {
-  const free = S.free.map(c => {
-    const st = c.state === 'ready' ? 'Открыть' : c.state === 'wait' ? 'Через ' + fmtLeft(c.left) : 'Получен';
-    return `<button class="card" data-f="${c.id}">${art(SHAPE[c.id], ...PAL[c.id])}<div class="cb"><b>${c.name}</b>
-      <span class="go ${c.state === 'ready' ? '' : 'off'}">${st}</span></div></button>`;
-  }).join('');
-  const paid = S.cases.map(c => `<button class="card" data-c="${c.id}">${art(SHAPE[c.id], ...PAL[c.id])}<div class="cb"><b>${c.name}</b>
-    <span class="go gold">${c.price} ★</span></div><small class="muted">возврат ~${c.rtp}%</small></button>`).join('');
-  $('#main').innerHTML = `<h2>Бесплатные</h2><div class="grid">${free}</div>
-    <p class="muted">Нужна подписка на каналы из раздела «Задания».</p><h2>Кейсы</h2><div class="grid">${paid}</div>`;
-  document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => caseSheet(S.cases.find(c => c.id === b.dataset.c)));
-  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => caseSheet(S.free.find(c => c.id === b.dataset.f)));
-}
-function caseSheet(c) {
-  const drops = [...c.drops].sort((a, b) => it(b.key).value - it(a.key).value);
-  const hasNft = c.drops.some(d => it(d.key).nft);
-  sheet(`${art(SHAPE[c.id], ...PAL[c.id])}<h2 style="margin-top:0">${c.name}</h2>
-    <p class="muted">${c.free ? 'Шансы выпадения. ' + (hasNft ? `NFT нельзя продать. Для вывода нужно пригласить ${S.referrals.need} друзей с Telegram Premium.` : 'Нужна подписка на каналы из заданий.') : `Шансы выпадения. Средний возврат за кейс: ${c.rtp}% от цены.`}</p>
-    ${drops.map(d => `<div class="drop"><span class="e">${it(d.key).emoji}</span><span class="n">${it(d.key).name} <span class="muted">${it(d.key).value}★</span></span><b>${d.chance}%</b></div>`).join('')}
-    <div class="row" style="margin-top:16px"><button class="btn alt" id="x">Закрыть</button>
-    <button class="btn" id="go" ${c.free && c.state !== 'ready' ? 'disabled' : ''}>${c.free ? (c.state === 'ready' ? 'Открыть бесплатно' : c.state === 'wait' ? 'Через ' + fmtLeft(c.left) : 'Уже получен') : `Открыть за ${c.price}★`}</button></div>`);
-  $('#x').onclick = closeSheet;
-  $('#go').onclick = () => openCase(c);
-}
-async function openCase(c) {
-  sheet.lock = true;
-  const res = await act(() => api(c.free ? '/api/free/open' : '/api/open', {case_id: c.id}));
-  if (!res) { sheet.lock = false; return; }
-  if (res.balance !== undefined) { S.user.balance = res.balance; $('#bal').textContent = res.balance; }
-  const keys = c.drops.map(d => d.key), win = res.item.key, N = 40, W = 96;
-  const cells = Array.from({length: N}, (_, i) => i === 32 ? win : keys[Math.floor(Math.random() * keys.length)]);
-  sheet(`<h2 style="margin-top:0">${c.name}</h2><div class="reel"><div class="track" id="trk">
-    ${cells.map(k => `<div class="cell">${it(k).emoji}<small>${it(k).value}★</small></div>`).join('')}</div></div>
-    <p class="muted" style="text-align:center">Открываем…</p>`);
-  sheet.lock = true;
-  const trk = $('#trk'), vw = $('.reel').clientWidth;
-  const off = 32 * W + W / 2 - vw / 2 + (Math.random() * 40 - 20);
-  const dur = reduce ? 0 : 4200;
-  trk.style.transition = `transform ${dur}ms cubic-bezier(.12,.7,.1,1)`;
-  requestAnimationFrame(() => requestAnimationFrame(() => trk.style.transform = `translateX(${-off}px)`));
-  await new Promise(r => setTimeout(r, dur + 300));
-  const v = it(win);
-  sheet(`<div class="result"><div class="big">${v.emoji}</div><h2 style="margin:6px 0">${v.name}</h2>
-    <p class="muted">${v.nft ? `NFT. Его нельзя продать. Для вывода пригласи ${S.referrals.need} друзей с Telegram Premium.` : `Стоимость ${v.value}★ ${!c.free && v.value >= c.price ? '<span class="win">· выигрыш</span>' : ''}`}</p>
-    <div class="row"><button class="btn ${v.nft ? '' : 'alt'}" id="keep">${v.nft ? 'В инвентарь' : 'Оставить'}</button>
-    ${v.nft ? '' : `<button class="btn" id="sell">Продать за ${v.value}★</button>`}</div>
-    ${c.free ? '' : `<button class="btn alt" id="again" style="margin-top:10px">Открыть ещё за ${c.price}★</button>`}</div>`);
-  sheet.lock = false;
-  $('#keep').onclick = async () => { closeSheet(); await load(); };
-  if ($('#sell')) $('#sell').onclick = async () => {
-    const r = await act(() => api('/api/sell', {item_id: res.item.id}));
-    if (r) toast(`+${r.got}★ на баланс`, true); closeSheet(); await load();
-  };
-  if ($('#again')) $('#again').onclick = async () => { await load(); caseSheet(c); $('#go').click(); };
-}
-
-/* ───── апгрейд ───── */
-function vUp() {
-  const mine = owned();
-  if (upSrc && !mine.find(i => i.id === upSrc)) upSrc = null;
-  const src = upSrc && mine.find(i => i.id === upSrc);
-  let h = `${backBtn}<h2>Апгрейд</h2><p class="muted">Выбери свой предмет и цель дороже. Если не повезёт, предмет сгорает.</p>`;
-  if (!mine.length) { $('#main').innerHTML = h + `<div class="item">Пока нечего улучшать. Открой кейс.</div>`; return bindBack(); }
-  h += `<div class="chips">${mine.map(i => `<button class="chip ${rar(it(i.key).value)} ${i.id === upSrc ? 'on' : ''}" data-s="${i.id}">${chip(i.key)}</button>`).join('')}</div>`;
-  if (src) {
-    const sv = it(src.key).value;
-    const targets = Object.keys(S.catalog).filter(k => !it(k).nft && it(k).value > sv).sort((a, b) => it(a).value - it(b).value);
-    if (upDst && !targets.includes(upDst)) upDst = null;
-    h += `<h2>Цель</h2><div class="chips">${targets.map(k => {
-      const ch = Math.round(90 * sv / it(k).value * 10) / 10;
-      return `<button class="chip ${k === upDst ? 'on' : ''}" data-d="${k}" ${ch < 1 ? 'disabled style="opacity:.4"' : ''}>${chip(k, `<br><small>${ch}%</small>`)}</button>`;
-    }).join('')}</div>`;
-    if (upDst) h += `<button class="btn" id="goUp">Улучшить · шанс ${Math.round(90 * sv / it(upDst).value * 10) / 10}%</button>`;
-  }
-  $('#main').innerHTML = h; bindBack();
-  document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { upSrc = +b.dataset.s; upDst = null; vUp(); });
-  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { if (!b.disabled) { upDst = b.dataset.d; vUp(); } });
-  const go = $('#goUp'); if (go) go.onclick = doUpgrade;
-}
-async function doUpgrade() {
-  $('#goUp').disabled = true;
-  const r = await act(() => api('/api/upgrade', {item_id: upSrc, target: upDst}));
-  if (!r) { $('#goUp').disabled = false; return; }
-  upSrc = null; upDst = null;
-  const t = r.item && it(r.item.key), l = it(r.lost);
-  sheet(`<div class="result"><div class="big">${r.success ? t.emoji : '💥'}</div>
-    <h2 class="${r.success ? 'win' : 'lose'}">${r.success ? 'Получилось!' : 'Не повезло'}</h2>
-    <p class="muted">${r.success ? `${l.name} стал предметом «${t.name}». Шанс был ${r.chance}%.` : `${l.name} сгорел. Шанс был ${r.chance}%.`}</p>
-    <button class="btn" id="ok">Ок</button></div>`);
-  $('#ok').onclick = async () => { closeSheet(); await load(); };
-}
-
-/* ───── инвентарь ───── */
-function vInv() {
-  let h = `${backBtn}<h2>Инвентарь</h2>`;
-  if (!S.items.length) h += `<div class="item">Пусто. Открой первый кейс.</div>`;
-  h += S.items.map(i => `<div class="item ${rar(it(i.key).value)}"><span class="e">${it(i.key).emoji}</span>
-    <div class="t"><b>${it(i.key).name}${it(i.key).nft ? '<span class="nftbadge">NFT</span>' : ''}</b><span class="muted">${it(i.key).value}★</span></div>
-    ${i.status === 'pending' ? '<span class="pill pending">на выводе</span>' :
-      `${it(i.key).nft ? '' : `<button class="btn alt" data-sell="${i.id}">Продать</button>`}<button class="btn" data-wd="${i.id}">Вывести</button>`}</div>`).join('');
-  $('#main').innerHTML = h; bindBack();
-  document.querySelectorAll('[data-sell]').forEach(b => b.onclick = async () => {
-    const r = await act(() => api('/api/sell', {item_id: +b.dataset.sell}));
-    if (r) { toast(`+${r.got}★ на баланс`, true); await load(); }
-  });
-  document.querySelectorAll('[data-wd]').forEach(b => b.onclick = async () => {
-    if (!await ask('Отправить заявку на вывод этого предмета?')) return;
-    const r = await act(() => api('/api/withdraw', {kind: 'item', item_id: +b.dataset.wd}));
-    if (r) { toast('Заявка отправлена', true); await load(); }
-  });
-}
-
-/* ───── задания ───── */
-function vTasks() {
-  let h = `<h2>Задания</h2><p class="muted">Подпишись на канал и нажми «Проверить»: получишь ${S.task_reward}★. Награда выдаётся один раз.</p>`;
-  if (!S.tasks.length) h += `<div class="item">Заданий пока нет.</div>`;
-  h += S.tasks.map(t => `<div class="item"><span class="e">📣</span><div class="t"><b>${esc(t.title)}</b><span class="muted">+${S.task_reward}★</span></div>
-    ${t.done ? '<span class="pill done">выполнено</span>' :
-      `${t.url ? `<button class="btn alt" data-join="${esc(t.url)}">Открыть</button>` : ''}<button class="btn" data-claim="${t.id}">Проверить</button>`}</div>`).join('');
-  $('#main').innerHTML = h;
-  document.querySelectorAll('[data-join]').forEach(b => b.onclick = () => openLink(b.dataset.join));
-  document.querySelectorAll('[data-claim]').forEach(b => b.onclick = async () => {
-    b.disabled = true;
-    const x = await act(() => api('/api/task/claim', {task_id: b.dataset.claim}));
-    if (x) toast(`+${x.got}★ на баланс`, true); await load();
-  });
-}
-
-/* ───── бонусы ───── */
-function vBonus() {
-  const r = S.referrals;
-  $('#main').innerHTML = `<h2>Бонусы</h2><div class="card">${art('gem', ...PAL.free_nft)}<div class="cb">
-    <b>Друзья с Premium</b>
-    <span class="muted">Приглашай друзей с Telegram Premium. Когда наберётся ${r.need}, откроется вывод NFT из NFT-кейса.</span>
-    <div class="bar"><i style="width:${Math.min(100, r.count / r.need * 100)}%"></i></div><b>${r.count} / ${r.need}</b>
-    <div class="row"><button class="btn alt" id="copyRef">Скопировать ссылку</button><button class="btn" id="shareRef">Пригласить</button></div></div></div>`;
-  $('#copyRef').onclick = async () => { try { await navigator.clipboard.writeText(r.link); toast('Ссылка скопирована', true); } catch (e) { toast(r.link); } };
-  $('#shareRef').onclick = () => openLink('https://t.me/share/url?url=' + encodeURIComponent(r.link) + '&text=' + encodeURIComponent('Заходи, открывай кейсы и забирай подарки!'));
-}
-
-/* ───── кошелёк (лист «Пополнить») ───── */
-function walletSheet() {
-  const st = {pending: 'в обработке', done: 'выполнено', rejected: 'отклонено'};
-  sheet(`<h2 style="margin-top:0">Пополнить баланс</h2>
-    <div class="chips">${[50, 100, 250, 500, 1000].map(n => `<button class="chip" data-dep="${n}"><b>${n} ★</b></button>`).join('')}</div>
-    <div class="row" style="margin-bottom:22px"><input type="number" id="depAmt" min="${S.min_deposit}" placeholder="Своя сумма">
-    <button class="btn" id="depGo" style="flex:0 0 120px">Оплатить</button></div>
-    <h2>Вывести Stars</h2><p class="muted">Минимум ${S.min_withdraw}★. Заявку проверяет администратор.</p>
-    <div class="row" style="margin-bottom:22px"><input type="number" id="wdAmt" min="${S.min_withdraw}" placeholder="Сумма">
-    <button class="btn alt" id="wdGo" style="flex:0 0 120px">Вывести</button></div>
-    <h2>Заявки</h2>${S.withdrawals.length ? S.withdrawals.map(w => `<div class="item"><div class="t"><b>#${w.id} · ${w.kind === 'stars' ? w.amount + '★' : it(w.item_key).emoji + ' ' + it(w.item_key).name}</b>
-      <span class="muted">${new Date(w.created * 1000).toLocaleDateString('ru-RU')}</span></div><span class="pill ${w.status}">${st[w.status] || w.status}</span></div>`).join('') : '<p class="muted">Заявок пока нет.</p>'}
-    <button class="btn alt" id="x" style="margin-top:8px">Закрыть</button>`);
-  $('#x').onclick = closeSheet;
-  document.querySelectorAll('[data-dep]').forEach(b => b.onclick = () => deposit(+b.dataset.dep));
-  $('#depGo').onclick = () => deposit(+$('#depAmt').value);
-  $('#wdGo').onclick = async () => {
-    const n = +$('#wdAmt').value;
-    if (!await ask(`Вывести ${n}★?`)) return;
-    const r = await act(() => api('/api/withdraw', {kind: 'stars', amount: n}));
-    if (r) { toast('Заявка отправлена', true); closeSheet(); await load(); }
-  };
-}
-async function deposit(n) {
-  if (!(n >= S.min_deposit)) return toast(`Минимум ${S.min_deposit}★`);
-  const r = await act(() => api('/api/deposit', {amount: n}));
-  if (!r) return;
-  if (!tg || !tg.openInvoice) return toast('Открой приложение внутри Telegram');
-  tg.openInvoice(r.link, status => {
-    if (status === 'paid') { closeSheet(); toast('Оплачено, зачисляем…', true); setTimeout(load, 1500); setTimeout(load, 5000); }
-    else if (status === 'failed') toast('Оплата не прошла');
-  });
-}
-
-load().catch(e => $('#main').innerHTML = `<div class="item">${esc(e.message)}</div>`);
-</script>
-</body>
-</html>
+const tg=window.Telegram&&Telegram.WebApp;tg&&(tg.ready(),tg.expand());
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const COL=['#9aa3c7','#c0c7e0','#5fd0ff','#ff8ad6','#ffb547','#6ff2c5','#ff7a59','#ffd23f'];
+const CH='kPo4wVFR442MzRi',SUP='barsikhdidh',WD='siktils';let S,tab='cases',busy=false,upI=null,upT=null;
+async function api(p,b={}){const r=await fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({init:tg?tg.initData:'',...b})});const j=await r.json().catch(()=>({}));if(r.status===403&&j.detail==='sub'){subScreen();throw new Error('Подпишись на канал')}if(!r.ok)throw new Error(j.detail||'Ошибка');return j}
+function toast(m,ok){const e=document.createElement('div');e.id='toast';if(ok)e.style.background='var(--mint)',e.style.color='#04210f';e.textContent=m;document.body.append(e);setTimeout(()=>e.remove(),2600)}
+const col=t=>{const v=S.tiers[t][2];return v<10?'#9aa3c7':v<30?'#5fd0ff':v<100?'#6ff2c5':v<400?'#ff8ad6':v<1500?'#ffb547':v<5000?'#ff7a59':'#ffd23f'};
+const cell=(t,x='')=>{const o=S.tiers[t];return `<div class="cell ${o[3]?'nft ':''}${x}" style="--c:${col(t)}">${o[3]?'<small class="tag">NFT</small>':''}<i>${o[1]}</i><b>${o[0]}</b><u>${o[2]}⭐</u></div>`};
+const head=()=>$('#bal').textContent=S.balance;
+const open=h=>{$('#sh').innerHTML=`<button class="x" onclick="shut()">✕</button>`+h;$('#sheet').classList.remove('hid')};
+const shut=()=>$('#sheet').classList.add('hid');
+const link=u=>tg?tg.openTelegramLink('https://t.me/'+u):open('https://t.me/'+u);
+async function load(){try{S=await api('me');head();show()}catch(e){if(e.message!=='Подпишись на канал')$('#v').innerHTML=`<p class="hint">${e.message}</p>`}}
+function subScreen(){shut();$('#v').innerHTML=ART+`<h2 style="text-align:center">Подпишись на канал</h2><p class="hint">Чтобы открывать кейсы, нужна подписка на наш канал.</p><button class="btn" onclick="link(CH)">Подписаться</button><button class="sm" onclick="load()">Я подписался, проверить</button>`}
+function show(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));({cases,up,inv,tasks})[tab]()}
+const CC={mini:'#9aa3c7',start:'#5fd0ff',fun:'#6ff2c5',gold:'#ffb547',royal:'#ff8ad6',elite:'#a35cff',mythic:'#ff7a59',legend:'#ffd23f',nft:'#59d7ff'};
+const box=(c,x='')=>`<svg viewBox="0 0 100 90" class="bx ${x}"><defs><linearGradient id="g${c.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${CC[c.id]}"/><stop offset="1" stop-color="#2a1f6b"/></linearGradient></defs><ellipse cx="50" cy="82" rx="38" ry="6" fill="#0007"/><rect x="14" y="36" width="72" height="42" rx="8" fill="url(#g${c.id})"/><rect x="8" y="24" width="84" height="18" rx="7" fill="${CC[c.id]}"/><rect x="45" y="24" width="10" height="54" fill="#fff6"/><circle cx="50" cy="52" r="7" fill="#fff"/><path d="M50 24c-14-18-30-8-16 0zM50 24c14-18 30-8 16 0z" fill="#fff9"/></svg>`;
+function cases(){$('#v').innerHTML='<h2>Кейсы</h2><div class="grid">'+S.cases.map(c=>{const top=[...c.drops].sort((a,b)=>S.tiers[b.t][2]-S.tiers[a.t][2]).slice(0,4).map(d=>S.tiers[d.t][1]).join(' ');return `<div class="card cs" style="--c:${CC[c.id]}" onclick="caseSheet('${c.id}')">${box(c)}<b>${c.name}</b><small>${top}</small><span class="pr">${c.price} ⭐</span></div>`}).join('')+'</div>'}
+function caseSheet(id){const c=S.cases.find(x=>x.id===id);
+open(`${box(c,'big')}<h2 style="text-align:center">${c.name}</h2><div id="roul"><div id="strip">${c.drops.map(d=>cell(d.t)).join('')}</div></div><div id="res"></div>
+<button class="btn" id="go">Открыть за ${c.price} ⭐</button><p class="hint">Шансы выпадения</p>`+c.drops.map(d=>`<div class="odds"><span>${S.tiers[d.t][1]} ${S.tiers[d.t][0]} · ${S.tiers[d.t][2]}⭐</span><em>${(d.p*100).toFixed(1)}%</em></div>`).join(''));
+$('#go').onclick=()=>spin(c)}
+const pick=d=>{let x=Math.random(),a=0;for(const o of d){a+=o.p;if(x<=a)return o.t}return d[0].t};
+async function spin(c){if(busy)return;busy=true;$('#go').disabled=true;
+try{const r=await api('open',{case:c.id});S.balance-=c.price;head();const st=$('#strip'),W=96,box=$('#roul').clientWidth;
+st.innerHTML=Array.from({length:40},(_,i)=>cell(i===33?r.tier:pick(c.drops))).join('');st.style.transition='none';st.style.transform='none';st.offsetWidth;
+st.style.transition='transform 4.2s cubic-bezier(.12,.7,.1,1)';st.style.transform=`translateX(${-(33*W)+box/2-W/2-(Math.random()*30-15)}px)`;await sleep(4400);
+S.items.unshift({id:r.id,tier:r.tier});const o=S.tiers[r.tier];$('#res').innerHTML=`<p class="hint" style="color:var(--tx);font-size:17px">Выпало: ${o[1]} <b>${o[0]}</b> · ${o[2]}⭐</p>`}
+catch(e){toast(e.message)}$('#go').disabled=false;busy=false}
+function up(){const it=S.items.find(i=>i.id===upI);if(!it){upI=null;upT=null}
+const cur=it&&S.tiers[it.tier][2];const tg2=it?S.tiers.map((t,i)=>i).filter(i=>S.tiers[i][2]>cur&&0.9*cur/S.tiers[i][2]>=0.03):[];
+if(upT!==null&&!tg2.includes(upT))upT=null;const ch=it&&upT!==null?0.9*cur/S.tiers[upT][2]*100:0;
+$('#v').innerHTML=`<h2>Апгрейд</h2><p class="hint">Выбери предмет и цель: чем дороже цель, тем ниже шанс</p>
+<div class="row">${S.items.map(i=>cell(i.tier,i.id===upI?'sel" onclick="pickI('+i.id+')':'" onclick="pickI('+i.id+')')).join('')||'<p class="hint">Инвентарь пуст: открой кейс</p>'}</div>
+${it?`<div class="row">${[1.5,2,3,5,10].map(m=>`<button class="chip" onclick="pickM(${m})">×${m}</button>`).join('')}</div><div class="row">${tg2.map(i=>cell(i,i===upT?'sel" onclick="pickT('+i+')':'" onclick="pickT('+i+')')).join('')||'<p class="hint">Для этого предмета нет целей</p>'}</div>`:''}
+<div class="gauge" id="g" style="--p:${ch}"><div>${ch?ch.toFixed(0)+'%':'—'}</div></div>
+<button class="btn amb" id="ub" ${ch?'':'disabled'}>Улучшить</button><div id="ur" class="hint"></div>`;
+if($('#ub'))$('#ub').onclick=doUp}
+const pickI=i=>{upI=i;upT=null;up()},pickT=t=>{upT=t;up()};
+const pickM=m=>{const it=S.items.find(i=>i.id===upI);if(!it)return toast('Сначала выбери предмет');const cur=S.tiers[it.tier][2];
+const c=S.tiers.map((t,i)=>i).filter(i=>S.tiers[i][2]>=cur*m&&0.9*cur/S.tiers[i][2]>=0.03).sort((a,b)=>S.tiers[a][2]-S.tiers[b][2])[0];
+if(c===undefined)return toast('Для ×'+m+' нет цели');upT=c;up()};
+async function doUp(){if(busy)return;busy=true;$('#ub').disabled=true;$('#g').classList.add('go');
+try{const r=await api('upgrade',{item:upI,target:upT});await sleep(1500);S.items=S.items.filter(i=>i.id!==upI);if(r.win)S.items.unshift({id:r.id,tier:r.tier});
+const o=S.tiers[r.tier];upI=upT=null;up();$('#ur').innerHTML=r.win?`<b style="color:var(--mint);font-size:17px">Успех! ${o[1]} ${o[0]}</b>`:`<b style="color:var(--red);font-size:17px">Не повезло. Предмет сгорел</b>`}
+catch(e){toast(e.message);up()}busy=false}
+function inv(){$('#v').innerHTML='<h2>Инвентарь</h2><button class="sm" style="margin:0 0 12px" onclick="depo()">Внести NFT: предмет или баланс</button>'+(S.items.length?'<div class="grid">'+S.items.map(i=>`<div>${cell(i.tier)}<button class="sm" onclick="sell(${i.id})">Продать за ${Math.floor(S.tiers[i.tier][2]*9/10)} ⭐</button><button class="sm" onclick="wd(${i.id})">Вывести</button></div>`).join('')+'</div>':'<p class="hint">Пока пусто. Открой первый кейс!</p>')}
+async function sell(id){try{const r=await api('sell',{item:id});S.balance=r.balance;S.items=S.items.filter(i=>i.id!==id);head();inv();toast('Продано за '+r.price+' ⭐',1)}catch(e){toast(e.message)}}
+function depo(){open(ART+`<h2 style="text-align:center">Внести NFT</h2><p class="hint">Отправь NFT-подарок пользователю <b>@${WD}</b>, затем выбери: получить NFT предметом или пополнить баланс (90% стоимости, как при продаже). Зачисляю после проверки.</p><button class="btn" onclick="link(WD)">Открыть @${WD}</button><button class="btn amb" onclick="sent('balance')">Я отправил: пополнить баланс</button><button class="sm" onclick="sent('item')">Я отправил: получить предметом</button><button class="sm" onclick="link(SUP)">Поддержка @${SUP}</button>`)}
+async function sent(mode){try{await api('deposit',{mode});shut();toast('Заявка отправлена',1)}catch(e){toast(e.message)}}
+function tasks(){$('#v').innerHTML='<h2>Задания</h2><p class="hint">Выполняй задания и получай бесплатные ⭐</p>'+S.tasks.map(t=>`<div class="card" style="margin-bottom:12px;text-align:left"><b>${t.title}</b><span>+${t.reward} ⭐</span>${t.done?'<p class="hint" style="text-align:left;color:var(--mint)">Выполнено ✓</p>':`<button class="sm" onclick="link('${t.link}')">Подписаться</button><button class="btn amb" style="margin-top:8px;padding:10px" onclick="claim('${t.id}')">Проверить и забрать</button>`}</div>`).join('')}
+async function claim(id){try{const r=await api('claim',{task:id});S.balance=r.balance;S.tasks.find(t=>t.id===id).done=true;head();tasks();toast('+'+r.reward+' ⭐',1)}catch(e){toast(e.message)}}
+const ART=`<svg class="art" viewBox="0 0 240 200"><defs><radialGradient id="a" cx="50%" cy="55%" r="55%"><stop offset="0" stop-color="#7b5cff" stop-opacity=".7"/><stop offset="1" stop-color="#7b5cff" stop-opacity="0"/></radialGradient><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a35cff"/><stop offset="1" stop-color="#5b3df0"/></linearGradient><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs>
+<circle cx="120" cy="110" r="95" fill="url(#a)"/><rect x="62" y="96" width="116" height="80" rx="12" fill="url(#b)"/><rect x="54" y="76" width="132" height="30" rx="10" fill="#8f6bff"/><rect x="110" y="76" width="20" height="100" fill="url(#c)"/><path d="M120 76C96 36 62 52 90 74zM120 76C144 36 178 52 150 74z" fill="url(#c)"/>
+<g fill="#ffd23f"><path d="M40 50l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><path d="M200 36l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><circle cx="26" cy="130" r="5"/><circle cx="214" cy="120" r="7"/><circle cx="196" cy="168" r="4"/></g></svg>`;
+const ask=(m,f)=>tg&&tg.showConfirm?tg.showConfirm(m,ok=>ok&&f()):confirm(m)&&f();
+function wd(id){ask('Вывести предмет?',()=>wd2(id))}
+async function wd2(id){try{await api('withdraw',{item:id});S.items=S.items.filter(i=>i.id!==id);inv();
+open(ART+`<h2 style="text-align:center">Заявка на вывод создана</h2><p class="hint">Напиши <b>@${WD}</b> и назови номер предмета #${id}. Он выдаст награду вручную.</p>
+<button class="btn" onclick="link(WD)">Написать @${WD}</button><button class="sm" onclick="link(SUP)">Поддержка @${SUP}</button>`)}catch(e){toast(e.message)}}
+function topup(){open(`<h2>Пополнить баланс</h2><div class="grid">${[50,100,250,500,1000].map(a=>`<button class="card" onclick="pay(${a})"><b style="font-size:20px">${a} ⭐</b></button>`).join('')}</div>`)}
+async function pay(a){try{const r=await api('topup',{amount:a});shut();tg.openInvoice(r.link,s=>{if(s==='paid')setTimeout(load,1500)})}catch(e){toast(e.message)}}
+$('#plus').onclick=topup;$('#sup').onclick=()=>link(SUP);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;show()});
+$('#sheet').onclick=e=>{if(e.target.id==='sheet')shut()};load();
+</script></body></html>

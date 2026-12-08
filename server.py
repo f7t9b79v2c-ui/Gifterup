@@ -22,6 +22,7 @@ async def lifespan(app: FastAPI):
     task = None
     if bot_module.BOT_TOKEN:
         BOT = bot_module.make_bot()
+        await bot_module.setup(BOT)
         task = asyncio.create_task(bot_module.dp.start_polling(BOT))
     yield
     if task:
@@ -122,10 +123,11 @@ async def deposit(b: dict):
     if _dep.get(uid, 0) > time.time():
         raise HTTPException(400, "Заявка уже отправлена, подожди минуту")
     _dep[uid] = time.time() + 60
+    mode = b.get("mode") == "balance"
     for a in game.ADMINS:
         try:
             await BOT.send_message(a, f"Заявка на внесение NFT от {uid} (tg://user?id={uid}).\n"
-                                      f"Проверь подарок и начисли: /give {uid} <номер предмета>, список: /tiers")
+                                      ("Хочет ПОПОЛНИТЬ БАЛАНС: /cred " if mode else "Хочет получить ПРЕДМЕТ: /give ") + f"{uid} <номер предмета>, список: /tiers")
         except Exception:
             pass
     return {"ok": True}
