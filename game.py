@@ -36,7 +36,10 @@ def make_table(price):
 
 TABLES = {c[0]: make_table(c[2]) for c in CASES}
 
-db = sqlite3.connect(os.getenv("DB_PATH", "cases.sqlite3"), check_same_thread=False)
+DB_PATH = os.getenv("DB_PATH", "cases.sqlite3")
+if os.path.dirname(DB_PATH):
+    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+db = sqlite3.connect(DB_PATH, check_same_thread=False)
 lock = threading.Lock()
 db.executescript("""
 CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, balance INTEGER NOT NULL DEFAULT 0);

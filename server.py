@@ -37,7 +37,7 @@ async def lifespan(app: FastAPI):
         BOT = bot_module.make_bot()
         await bot_module.setup(BOT)
         log.info("Бот запускается, WEBAPP_URL %s, база: %s, админов: %d",
-                 "задан" if bot_module.WEBAPP_URL else "НЕ ЗАДАН", game.DB_PATH, len(game.ADMINS))
+                 "задан" if bot_module.WEBAPP_URL else "НЕ ЗАДАН", getattr(game, "DB_PATH", os.getenv("DB_PATH", "cases.sqlite3")), len(game.ADMINS))
         # handle_signals=False: сигналы остановки обрабатывает uvicorn, а не aiogram
         task = asyncio.create_task(bot_module.dp.start_polling(BOT, handle_signals=False))
         task.add_done_callback(_polling_done)
