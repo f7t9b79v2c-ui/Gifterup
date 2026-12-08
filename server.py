@@ -13,6 +13,7 @@ load_dotenv()
 import bot as bot_module  # noqa: E402
 import game  # noqa: E402
 
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("server")
 
 WEBAPP_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "webapp")
@@ -35,7 +36,10 @@ async def lifespan(app: FastAPI):
     if bot_module.BOT_TOKEN:
         BOT = bot_module.make_bot()
         await bot_module.setup(BOT)
-        task = asyncio.create_task(bot_module.dp.start_polling(BOT))
+        log.info("Бот запускается, WEBAPP_URL %s, база: %s, админов: %d",
+                 "задан" if bot_module.WEBAPP_URL else "НЕ ЗАДАН", game.DB_PATH, len(game.ADMINS))
+        # handle_signals=False: сигналы остановки обрабатывает uvicorn, а не aiogram
+        task = asyncio.create_task(bot_module.dp.start_polling(BOT, handle_signals=False))
         task.add_done_callback(_polling_done)
     else:
         log.error("BOT_TOKEN не задан: бот не запущен, работает только API")

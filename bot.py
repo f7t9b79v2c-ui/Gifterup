@@ -1,3 +1,4 @@
+import logging
 import os
 
 from aiogram import Bot, Dispatcher, F
@@ -55,9 +56,12 @@ async def subscribed(bot: Bot, uid: int):
 @dp.message(CommandStart())
 async def start(m: Message):
     if os.path.exists(BANNER):
-        await m.answer_photo(FSInputFile(BANNER), caption=MENU, reply_markup=menu_kb(), parse_mode="HTML")
-    else:
-        await m.answer(MENU, reply_markup=menu_kb(), parse_mode="HTML")
+        try:
+            await m.answer_photo(FSInputFile(BANNER), caption=MENU, reply_markup=menu_kb(), parse_mode="HTML")
+            return
+        except Exception:
+            logging.exception("Не удалось отправить banner.png, шлю меню текстом")
+    await m.answer(MENU, reply_markup=menu_kb(), parse_mode="HTML")
 
 
 @dp.callback_query(F.data == "menu")
@@ -172,12 +176,14 @@ async def paid(m: Message):
 
 async def setup(bot: Bot):
     """Кнопка «Играть» рядом с полем ввода."""
-    if WEBAPP_URL:
-        try:
-            await bot.set_chat_menu_button(menu_button=MenuButtonWebApp(
-                text="Играть", web_app=WebAppInfo(url=WEBAPP_URL)))
-        except Exception:
-            pass
+    if not WEBAPP_URL:
+        logging.warning("WEBAPP_URL не задан: кнопки открытия приложения не появятся")
+        return
+    try:
+        await bot.set_chat_menu_button(menu_button=MenuButtonWebApp(
+            text="Играть", web_app=WebAppInfo(url=WEBAPP_URL)))
+    except Exception:
+        logging.exception("Не удалось поставить кнопку меню")
 
 
 def make_bot() -> Bot:
